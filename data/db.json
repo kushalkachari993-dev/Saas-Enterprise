@@ -1,0 +1,708 @@
+{
+  "sessionUserId": "owner-kerala",
+  "activeTenantId": "kerala-rubber-mart",
+  "activeView": "dashboard",
+  "version": "2.0",
+  "auditLogs": [
+    {
+      "tenantId": "kerala-rubber-mart",
+      "actor": "Anil Mathew",
+      "action": "Queued notification to customers",
+      "entity": "notifications",
+      "time": "2026-06-13 15:13"
+    },
+    {
+      "tenantId": "kerala-rubber-mart",
+      "actor": "Anil Mathew",
+      "action": "Queued notification to customers",
+      "entity": "notifications",
+      "time": "2026-06-13 15:13"
+    },
+    {
+      "tenantId": "kerala-rubber-mart",
+      "actor": "Anil Mathew",
+      "action": "Queued notification to customers",
+      "entity": "notifications",
+      "time": "2026-06-13 15:10"
+    },
+    {
+      "tenantId": "kerala-rubber-mart",
+      "actor": "Riya Joseph",
+      "action": "Queued notification to customers",
+      "entity": "notifications",
+      "time": "2026-06-13 15:09"
+    },
+    {
+      "tenantId": "dfghjkl-1781122022669",
+      "actor": "asertyui",
+      "action": "Created tenant dfghjkl",
+      "entity": "tenants",
+      "time": "2026-06-10 20:07"
+    },
+    {
+      "tenantId": "kerala-rubber-mart",
+      "actor": "Anil Mathew",
+      "action": "Queued notification to customers",
+      "entity": "notifications",
+      "time": "2026-06-10 20:03"
+    },
+    {
+      "tenantId": "kerala-rubber-mart",
+      "actor": "Anil Mathew",
+      "action": "Queued notification to customers",
+      "entity": "notifications",
+      "time": "2026-06-10 20:03"
+    },
+    {
+      "tenantId": "hill-tea-traders",
+      "actor": "Meera Thomas",
+      "action": "Added customer Cross Tenant Test Buyer",
+      "entity": "customers",
+      "time": "2026-06-10 20:00"
+    },
+    {
+      "tenantId": "kerala-rubber-mart",
+      "actor": "Anil Mathew",
+      "action": "Updated RSS-4 daily price",
+      "entity": "daily_prices",
+      "time": "2026-06-11 09:10"
+    },
+    {
+      "tenantId": "kerala-rubber-mart",
+      "actor": "Riya Joseph",
+      "action": "Created sales order SO-1050",
+      "entity": "sales_orders",
+      "time": "2026-06-11 10:25"
+    },
+    {
+      "tenantId": "hill-tea-traders",
+      "actor": "Meera Thomas",
+      "action": "Published customer price list",
+      "entity": "business_pages",
+      "time": "2026-06-11 08:40"
+    }
+  ],
+  "rolePermissions": {
+    "Business Owner": [
+      "Dashboard",
+      "Team",
+      "Customers",
+      "Products",
+      "Prices",
+      "Inventory",
+      "Orders",
+      "Payments",
+      "Notifications",
+      "Reports",
+      "Public page"
+    ],
+    "Manager": [
+      "Dashboard",
+      "Customers",
+      "Products",
+      "Prices",
+      "Inventory",
+      "Orders",
+      "Payments",
+      "Reports"
+    ],
+    "Staff": [
+      "Dashboard",
+      "Customers",
+      "Products",
+      "Prices",
+      "Orders"
+    ],
+    "Sales Executive": [
+      "Dashboard",
+      "Customers",
+      "Orders",
+      "Notifications"
+    ],
+    "Warehouse Operator": [
+      "Dashboard",
+      "Inventory",
+      "Purchases",
+      "Shipments"
+    ],
+    "Customer": [
+      "Public page",
+      "Orders",
+      "Payments"
+    ],
+    "Super Admin": [
+      "All tenants",
+      "Plans",
+      "Usage",
+      "System health"
+    ]
+  },
+  "users": [
+    {
+      "id": "owner-kerala",
+      "name": "Anil Mathew",
+      "role": "Business Owner",
+      "tenantId": "kerala-rubber-mart",
+      "isSuperAdmin": false
+    },
+    {
+      "id": "staff-kerala",
+      "name": "Riya Joseph",
+      "role": "Staff",
+      "tenantId": "kerala-rubber-mart",
+      "isSuperAdmin": false
+    },
+    {
+      "id": "owner-tea",
+      "name": "Meera Thomas",
+      "role": "Business Owner",
+      "tenantId": "hill-tea-traders",
+      "isSuperAdmin": false
+    },
+    {
+      "id": "platform-admin",
+      "name": "Platform Admin",
+      "role": "Super Admin",
+      "tenantId": null,
+      "isSuperAdmin": true
+    },
+    {
+      "id": "owner-dfghjkl-1781122022669",
+      "name": "asertyui",
+      "role": "Business Owner",
+      "tenantId": "dfghjkl-1781122022669",
+      "isSuperAdmin": false
+    }
+  ],
+  "tenants": [
+    {
+      "id": "kerala-rubber-mart",
+      "name": "Kerala Rubber Mart",
+      "slug": "kerala-rubber-mart",
+      "industry": "Natural rubber trader",
+      "owner": "Anil Mathew",
+      "plan": "Pro",
+      "status": "Active",
+      "location": "Kottayam, Kerala",
+      "phone": "+91 98765 41020",
+      "whatsapp": "+91 98765 41020",
+      "about": "Trusted regional rubber trader supplying RSS grades, latex, scrap rubber, and sheet rubber to manufacturers and wholesalers.",
+      "published": true,
+      "customers": [
+        {
+          "id": "c1",
+          "name": "Vijay Polymers",
+          "phone": "+91 90001 11223",
+          "location": "Coimbatore",
+          "type": "Wholesale",
+          "payment": "Current",
+          "preference": "WhatsApp",
+          "totalPurchase": 820000
+        },
+        {
+          "id": "c2",
+          "name": "Malabar Tyre Works",
+          "phone": "+91 90001 55443",
+          "location": "Kozhikode",
+          "type": "Factory",
+          "payment": "Overdue",
+          "preference": "SMS",
+          "totalPurchase": 1240000
+        },
+        {
+          "id": "c3",
+          "name": "Prime Latex Industries",
+          "phone": "+91 90001 88772",
+          "location": "Ernakulam",
+          "type": "Distributor",
+          "payment": "Pending",
+          "preference": "Email",
+          "totalPurchase": 560000
+        }
+      ],
+      "products": [
+        {
+          "id": "p1",
+          "name": "RSS-4",
+          "unit": "kg",
+          "defaultPrice": 185,
+          "status": "Active",
+          "stock": 12400,
+          "reserved": 2200,
+          "lowAt": 3000
+        },
+        {
+          "id": "p2",
+          "name": "RSS-5",
+          "unit": "kg",
+          "defaultPrice": 178,
+          "status": "Active",
+          "stock": 7600,
+          "reserved": 1200,
+          "lowAt": 2500
+        },
+        {
+          "id": "p3",
+          "name": "Latex",
+          "unit": "ton",
+          "defaultPrice": 132000,
+          "status": "Active",
+          "stock": 18,
+          "reserved": 4,
+          "lowAt": 6
+        },
+        {
+          "id": "p4",
+          "name": "Scrap rubber",
+          "unit": "kg",
+          "defaultPrice": 96,
+          "status": "Active",
+          "stock": 1400,
+          "reserved": 320,
+          "lowAt": 2000
+        }
+      ],
+      "prices": [
+        {
+          "productId": "p1",
+          "date": "2026-06-10",
+          "price": 185,
+          "previous": 182
+        },
+        {
+          "productId": "p2",
+          "date": "2026-06-10",
+          "price": 178,
+          "previous": 179
+        },
+        {
+          "productId": "p3",
+          "date": "2026-06-10",
+          "price": 132000,
+          "previous": 130500
+        },
+        {
+          "productId": "p4",
+          "date": "2026-06-10",
+          "price": 96,
+          "previous": 96
+        }
+      ],
+      "suppliers": [
+        {
+          "name": "Highrange Collections",
+          "location": "Pala",
+          "score": 91,
+          "supplied": 15600
+        },
+        {
+          "name": "Western Estate Group",
+          "location": "Idukki",
+          "score": 87,
+          "supplied": 9800
+        }
+      ],
+      "orders": [
+        {
+          "id": "SO-1048",
+          "customer": "Vijay Polymers",
+          "product": "RSS-4",
+          "quantity": 1800,
+          "total": 333000,
+          "payment": "Paid",
+          "dispatch": "Dispatched",
+          "delivery": "In transit"
+        },
+        {
+          "id": "SO-1049",
+          "customer": "Malabar Tyre Works",
+          "product": "RSS-5",
+          "quantity": 2300,
+          "total": 409400,
+          "payment": "Pending",
+          "dispatch": "Packed",
+          "delivery": "Pending"
+        },
+        {
+          "id": "SO-1050",
+          "customer": "Prime Latex Industries",
+          "product": "Latex",
+          "quantity": 3,
+          "total": 396000,
+          "payment": "Overdue",
+          "dispatch": "Delayed",
+          "delivery": "Pending"
+        }
+      ],
+      "purchases": [
+        {
+          "id": "PO-901",
+          "supplier": "Highrange Collections",
+          "product": "RSS-4",
+          "quantity": 5400,
+          "total": 939600,
+          "payment": "Partial",
+          "transport": "Warehouse"
+        },
+        {
+          "id": "PO-902",
+          "supplier": "Western Estate Group",
+          "product": "Latex",
+          "quantity": 8,
+          "total": 1016000,
+          "payment": "Pending",
+          "transport": "Quality check"
+        }
+      ],
+      "notifications": [
+        {
+          "channel": "WhatsApp",
+          "audience": "All customers",
+          "status": "Queued",
+          "sent": 0,
+          "failed": 0
+        },
+        {
+          "channel": "WhatsApp",
+          "audience": "All customers",
+          "status": "Queued",
+          "sent": 0,
+          "failed": 0
+        },
+        {
+          "channel": "WhatsApp",
+          "audience": "All customers",
+          "status": "Queued",
+          "sent": 0,
+          "failed": 0
+        },
+        {
+          "channel": "WhatsApp",
+          "audience": "All customers",
+          "status": "Queued",
+          "sent": 0,
+          "failed": 0
+        },
+        {
+          "channel": "WhatsApp",
+          "audience": "All customers",
+          "status": "Queued",
+          "sent": 0,
+          "failed": 0
+        },
+        {
+          "channel": "WhatsApp",
+          "audience": "All customers",
+          "status": "Queued",
+          "sent": 0,
+          "failed": 0
+        },
+        {
+          "channel": "WhatsApp",
+          "audience": "All customers",
+          "status": "Delivered",
+          "sent": 312,
+          "failed": 4
+        },
+        {
+          "channel": "SMS",
+          "audience": "Overdue customers",
+          "status": "Retry needed",
+          "sent": 44,
+          "failed": 6
+        }
+      ],
+      "usage": {
+        "staff": 9,
+        "customers": 348,
+        "products": 12,
+        "notifications": 2198,
+        "ai": 436
+      },
+      "payments": [
+        {
+          "party": "Malabar Tyre Works",
+          "type": "Customer",
+          "due": 409400,
+          "paid": 120000,
+          "dueDate": "2026-06-15",
+          "mode": "Bank transfer",
+          "status": "Overdue"
+        },
+        {
+          "party": "Prime Latex Industries",
+          "type": "Customer",
+          "due": 396000,
+          "paid": 0,
+          "dueDate": "2026-06-18",
+          "mode": "UPI",
+          "status": "Pending"
+        },
+        {
+          "party": "Western Estate Group",
+          "type": "Supplier",
+          "due": 1016000,
+          "paid": 450000,
+          "dueDate": "2026-06-20",
+          "mode": "Cheque",
+          "status": "Partial"
+        }
+      ],
+      "team": [
+        {
+          "name": "Anil Mathew",
+          "role": "Business Owner",
+          "contact": "anil@rubbermart.example",
+          "status": "Active"
+        },
+        {
+          "name": "Riya Joseph",
+          "role": "Staff",
+          "contact": "riya@rubbermart.example",
+          "status": "Active"
+        },
+        {
+          "name": "Sabu Varghese",
+          "role": "Warehouse Operator",
+          "contact": "+91 94471 20011",
+          "status": "Active"
+        },
+        {
+          "name": "Nithin Das",
+          "role": "Sales Executive",
+          "contact": "+91 94471 30555",
+          "status": "Disabled"
+        }
+      ],
+      "enquiries": [
+        {
+          "name": "Classic Tyre Components",
+          "product": "RSS-4",
+          "quantity": "4 ton",
+          "status": "New"
+        },
+        {
+          "name": "Vellore Rubber Goods",
+          "product": "Latex",
+          "quantity": "2 ton",
+          "status": "Quoted"
+        }
+      ]
+    },
+    {
+      "id": "hill-tea-traders",
+      "name": "Hill Tea Traders",
+      "slug": "hill-tea-traders",
+      "industry": "Tea wholesale",
+      "owner": "Meera Thomas",
+      "plan": "Basic",
+      "status": "Trial",
+      "location": "Munnar, Kerala",
+      "phone": "+91 98765 99110",
+      "whatsapp": "+91 98765 99110",
+      "about": "Wholesale tea supply desk for orthodox, CTC, green tea, and private label buyers.",
+      "published": false,
+      "customers": [
+        {
+          "id": "tc1",
+          "name": "South Cafe Supply",
+          "phone": "+91 91000 77221",
+          "location": "Bengaluru",
+          "type": "Hotel chain",
+          "payment": "Current",
+          "preference": "Email",
+          "totalPurchase": 410000
+        },
+        {
+          "id": "tc2",
+          "name": "Nilgiri Retail Stores",
+          "phone": "+91 91000 77229",
+          "location": "Ooty",
+          "type": "Retail",
+          "payment": "Pending",
+          "preference": "WhatsApp",
+          "totalPurchase": 260000
+        }
+      ],
+      "products": [
+        {
+          "id": "tp1",
+          "name": "CTC Dust",
+          "unit": "kg",
+          "defaultPrice": 242,
+          "status": "Active",
+          "stock": 4400,
+          "reserved": 800,
+          "lowAt": 1200
+        },
+        {
+          "id": "tp2",
+          "name": "Orthodox Leaf",
+          "unit": "kg",
+          "defaultPrice": 310,
+          "status": "Active",
+          "stock": 1650,
+          "reserved": 220,
+          "lowAt": 900
+        },
+        {
+          "id": "tp3",
+          "name": "Green Tea",
+          "unit": "kg",
+          "defaultPrice": 420,
+          "status": "Paused",
+          "stock": 520,
+          "reserved": 80,
+          "lowAt": 500
+        }
+      ],
+      "prices": [
+        {
+          "productId": "tp1",
+          "date": "2026-06-10",
+          "price": 242,
+          "previous": 239
+        },
+        {
+          "productId": "tp2",
+          "date": "2026-06-10",
+          "price": 310,
+          "previous": 312
+        },
+        {
+          "productId": "tp3",
+          "date": "2026-06-10",
+          "price": 420,
+          "previous": 420
+        }
+      ],
+      "suppliers": [
+        {
+          "name": "Top Valley Estate",
+          "location": "Munnar",
+          "score": 93,
+          "supplied": 8700
+        }
+      ],
+      "orders": [
+        {
+          "id": "SO-3001",
+          "customer": "South Cafe Supply",
+          "product": "CTC Dust",
+          "quantity": 700,
+          "total": 169400,
+          "payment": "Paid",
+          "dispatch": "Ready",
+          "delivery": "Pending"
+        }
+      ],
+      "purchases": [
+        {
+          "id": "PO-220",
+          "supplier": "Top Valley Estate",
+          "product": "Orthodox Leaf",
+          "quantity": 900,
+          "total": 270000,
+          "payment": "Pending",
+          "transport": "Incoming"
+        }
+      ],
+      "notifications": [
+        {
+          "channel": "Email",
+          "audience": "All customers",
+          "status": "Delivered",
+          "sent": 88,
+          "failed": 0
+        }
+      ],
+      "usage": {
+        "staff": 4,
+        "customers": 93,
+        "products": 5,
+        "notifications": 420,
+        "ai": 74
+      },
+      "payments": [
+        {
+          "party": "Nilgiri Retail Stores",
+          "type": "Customer",
+          "due": 118000,
+          "paid": 40000,
+          "dueDate": "2026-06-19",
+          "mode": "Bank transfer",
+          "status": "Pending"
+        },
+        {
+          "party": "Top Valley Estate",
+          "type": "Supplier",
+          "due": 270000,
+          "paid": 0,
+          "dueDate": "2026-06-22",
+          "mode": "Cheque",
+          "status": "Pending"
+        }
+      ],
+      "team": [
+        {
+          "name": "Meera Thomas",
+          "role": "Business Owner",
+          "contact": "meera@hilltea.example",
+          "status": "Active"
+        },
+        {
+          "name": "Devika Raj",
+          "role": "Manager",
+          "contact": "devika@hilltea.example",
+          "status": "Active"
+        }
+      ],
+      "enquiries": [
+        {
+          "name": "Metro Cafe Group",
+          "product": "CTC Dust",
+          "quantity": "600 kg",
+          "status": "New"
+        }
+      ]
+    },
+    {
+      "id": "dfghjkl-1781122022669",
+      "name": "dfghjkl",
+      "slug": "dfghjkl",
+      "industry": "Natural rubber trader",
+      "owner": "asertyui",
+      "plan": "Free",
+      "status": "Trial",
+      "location": "Not set",
+      "phone": "Not set",
+      "whatsapp": "Not set",
+      "about": "dfghjkl is setting up a public business page on TradeOS.",
+      "published": false,
+      "customers": [],
+      "products": [],
+      "prices": [],
+      "suppliers": [],
+      "orders": [],
+      "purchases": [],
+      "notifications": [],
+      "payments": [],
+      "team": [
+        {
+          "name": "asertyui",
+          "role": "Business Owner",
+          "contact": "Not set",
+          "status": "Active"
+        }
+      ],
+      "enquiries": [],
+      "usage": {
+        "staff": 1,
+        "customers": 0,
+        "products": 0,
+        "notifications": 0,
+        "ai": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+node_modules/
+test-results/
+playwright-report/
+server.err.log
+server.out.log
+.env
+*.log
+*.pyc
+__pycache__/
+.venv/
+
+backend/.env
+backend/.venv/
+backend/.pytest_cache/
+backend/**/__pycache__/
+backend/*.log
+backend/debug_testclient_flow.log

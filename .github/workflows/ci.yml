@@ -1,0 +1,148 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: tradeos
+          POSTGRES_PASSWORD: tradeos
+          POSTGRES_DB: tradeos
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tradeos -d tradeos"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip
+          .venv/bin/python -m pip install -r requirements.txt
+
+      - name: Write CI environment
+        working-directory: backend
+        run: |
+          cat > .env <<'EOF'
+          APP_NAME=TradeOS API
+          ENVIRONMENT=development
+          DATABASE_URL=postgresql+psycopg://tradeos:tradeos@localhost:5432/tradeos
+          JWT_SECRET=ci-development-secret-that-is-long-enough
+          JWT_ALGORITHM=HS256
+          ACCESS_TOKEN_EXPIRE_MINUTES=1440
+          AUTH_COOKIE_NAME=tradeos_access_token
+          AUTH_COOKIE_SECURE=false
+          AUTH_COOKIE_SAMESITE=lax
+          CSRF_COOKIE_NAME=tradeos_csrf_token
+          CSRF_HEADER_NAME=x-csrf-token
+          CSRF_COOKIE_SECURE=false
+          CSRF_ENABLED=true
+          REDIS_URL=redis://localhost:6379/0
+          RATE_LIMIT_BACKEND=redis
+          AI_RATE_LIMIT_BACKEND=redis
+          JOB_QUEUE_BACKEND=redis
+          JOB_QUEUE_NAME=tradeos:jobs
+          CORS_ORIGINS=http://localhost:3000,http://localhost:4173,http://localhost:4174,http://127.0.0.1:4173,http://127.0.0.1:4174
+          AI_PROVIDER=mock
+          OPENAI_API_KEY=
+          OPENAI_MODEL=gpt-5-nano
+          OPENAI_TIMEOUT_SECONDS=20
+          NOTIFICATION_DELIVERY_PROVIDER=mock
+          SMTP_HOST=
+          SMTP_PORT=587
+          SMTP_USERNAME=
+          SMTP_PASSWORD=
+          SMTP_FROM_EMAIL=
+          SMTP_USE_TLS=true
+          SMTP_TIMEOUT_SECONDS=20
+          RATE_LIMIT_ENABLED=true
+          RATE_LIMIT_GENERAL_PER_MINUTE=600
+          RATE_LIMIT_AUTH_PER_MINUTE=120
+          RATE_LIMIT_WRITE_PER_MINUTE=240
+          RATE_LIMIT_TRUSTED_PROXY=false
+          AI_RATE_LIMIT_ENABLED=true
+          AI_RATE_LIMIT_PER_USER_PER_HOUR=30
+          AI_RATE_LIMIT_PER_TENANT_PER_DAY=200
+          EOF
+
+      - name: Run migrations
+        working-directory: backend
+        run: .venv/bin/python -m alembic upgrade head
+
+      - name: Backend syntax check
+        working-directory: backend
+        run: .venv/bin/python -m compileall app tests scripts
+
+      - name: Start backend
+        working-directory: backend
+        run: |
+          nohup .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8010 > uvicorn.log 2>&1 &
+          for i in {1..60}; do
+            curl -fsS http://127.0.0.1:8010/ready && exit 0
+            sleep 1
+          done
+          cat uvicorn.log
+          exit 1
+
+      - name: Run backend tests
+        working-directory: backend
+        env:
+          TRADEOS_TEST_BASE_URL: http://127.0.0.1:8010
+        run: .venv/bin/python -m pytest
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Frontend syntax check
+        run: npm run check
+
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium
+
+      - name: Run browser E2E
+        run: npm run test:e2e
+
+      - name: Upload Playwright artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: |
+            test-results/
+            playwright-report/

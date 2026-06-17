@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TradeOS FastAPI Client</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <div class="api-client-shell">
+      <aside class="sidebar" aria-label="FastAPI client navigation">
+        <div class="brand-block">
+          <div class="logo-mark">TO</div>
+          <div>
+            <strong>TradeOS</strong>
+            <span>FastAPI client</span>
+          </div>
+        </div>
+        <div class="tenant-card">
+          <span>API server</span>
+          <input id="apiBaseInput" class="side-input" value="http://localhost:8000" aria-label="FastAPI base URL">
+          <div id="apiStatus" class="tenant-lock">Start FastAPI on port 8000</div>
+        </div>
+        <nav class="nav-list">
+          <button class="nav-item active" data-fastapi-view="overview">Overview</button>
+          <button class="nav-item" data-fastapi-view="customers">Customers</button>
+          <button class="nav-item" data-fastapi-view="customerGroups">Customer groups</button>
+          <button class="nav-item" data-fastapi-view="products">Products</button>
+          <button class="nav-item" data-fastapi-view="prices">Daily prices</button>
+          <button class="nav-item" data-fastapi-view="suppliers">Suppliers</button>
+          <button class="nav-item" data-fastapi-view="inventory">Inventory</button>
+          <button class="nav-item" data-fastapi-view="purchases">Purchases</button>
+          <button class="nav-item" data-fastapi-view="sales">Sales</button>
+          <button class="nav-item" data-fastapi-view="payments">Payments</button>
+          <button class="nav-item" data-fastapi-view="notifications">Notifications</button>
+          <button class="nav-item" data-fastapi-view="audit">Audit log</button>
+          <button class="nav-item" data-fastapi-view="team">Team</button>
+        </nav>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Real backend mode</p>
+            <h1 id="fastapiTitle">FastAPI connection</h1>
+          </div>
+          <div class="topbar-actions">
+            <button class="secondary-button" id="logoutBtn">Logout</button>
+            <button class="primary-button" id="refreshBtn">Refresh</button>
+          </div>
+        </header>
+
+        <section id="authView" class="split-grid"></section>
+        <section id="fastapiView" class="view-host" aria-live="polite"></section>
+      </main>
+    </div>
+
+    <div id="editModal" class="modal-backdrop" hidden>
+      <form id="editModalForm" class="modal-panel">
+        <div class="panel-head">
+          <h2 id="editModalTitle">Edit</h2>
+          <button class="icon-button" type="button" id="editModalClose" title="Close">X</button>
+        </div>
+        <div id="editModalFields" class="form-grid"></div>
+        <div class="toolbar" style="margin-top: 16px;">
+          <span class="muted" id="editModalHint">Review changes before saving.</span>
+          <div class="topbar-actions">
+            <button class="secondary-button" type="button" id="editModalCancel">Cancel</button>
+            <button class="primary-button" type="submit">Save</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <script src="fastapi-app.js"></script>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-const { test, expect } = require("@playwright/test");
+import { test, expect } from "@playwright/test";
 
 test("FastAPI client login, usage, customer create, and logout", async ({ page }) => {
   const unique = Date.now().toString(36);

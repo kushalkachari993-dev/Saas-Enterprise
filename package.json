@@ -2,10 +2,26 @@
   "name": "tradeos-saas-working-demo",
   "version": "3.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "check": "node --check app.js && node --check server.js && node --check fastapi-app.js",
-    "test:e2e": "playwright test"
+    "dev": "vite --host 127.0.0.1",
+    "api": "node server.cjs",
+    "start": "vite --host 127.0.0.1 --port 4173",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "check": "node --check app.js && node --check server.cjs && node --check fastapi-app.js && node --check playwright.config.js && node --check playwright.visual.config.js && node --check playwright.product.config.js && node --check scripts/start-test-demo.cjs && node --check src/lib/format.js && node --check src/services/demoApi.js && node --check src/services/fastApi.js",
+    "check:legacy": "node --check app.js && node --check server.cjs && node --check fastapi-app.js",
+    "test:e2e": "playwright test",
+    "test:product": "playwright test --config playwright.product.config.js",
+    "test:visual": "playwright test --config playwright.visual.config.js",
+    "test:visual:update": "playwright test --config playwright.visual.config.js --update-snapshots"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^5.1.1",
+    "vite": "^7.3.0",
+    "react": "^19.2.1",
+    "react-dom": "^19.2.1",
+    "lucide-react": "^0.561.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.61.0"

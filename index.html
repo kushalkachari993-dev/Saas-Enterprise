@@ -3,90 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>TradeOS SaaS Prototype</title>
+    <title>TradeOS SaaS</title>
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <div class="app-shell">
-      <aside class="sidebar" aria-label="Primary navigation">
-        <div class="brand-block">
-          <div class="logo-mark">TO</div>
-          <div>
-            <strong>TradeOS</strong>
-            <span>Tenant command center</span>
-          </div>
-        </div>
-        <nav class="nav-list">
-          <button class="nav-item" data-view="signup">Signup</button>
-          <button class="nav-item active" data-view="dashboard">Dashboard</button>
-          <button class="nav-item" data-view="team">Team & roles</button>
-          <button class="nav-item" data-view="customers">Customers</button>
-          <button class="nav-item" data-view="customerGroups">Customer groups</button>
-          <button class="nav-item" data-view="products">Products</button>
-          <button class="nav-item" data-view="prices">Daily prices</button>
-          <button class="nav-item" data-view="inventory">Inventory</button>
-          <button class="nav-item" data-view="orders">Orders</button>
-          <button class="nav-item" data-view="payments">Payments</button>
-          <button class="nav-item" data-view="notifications">Notifications</button>
-          <button class="nav-item" data-view="reports">Reports</button>
-          <button class="nav-item" data-view="audit">Audit log</button>
-          <button class="nav-item" data-view="publicPage">Public page</button>
-          <button class="nav-item" data-view="admin">Super admin</button>
-        </nav>
-        <div class="tenant-card">
-          <span>Signed in as</span>
-          <select id="accountSelect" aria-label="Choose demo account"></select>
-          <div id="tenantLock" class="tenant-lock"></div>
-          <select id="tenantSelect" aria-label="Choose tenant"></select>
-        </div>
-      </aside>
-
-      <main class="main-panel">
-        <header class="topbar">
-          <div>
-            <p class="eyebrow">AI multi-tenant SaaS</p>
-            <h1 id="viewTitle">Dashboard</h1>
-          </div>
-          <div class="topbar-actions">
-            <button class="icon-button" id="generateSummaryBtn" title="Generate AI summary">AI</button>
-            <button class="secondary-button" id="resetDemoBtn">Reset demo</button>
-            <button class="primary-button" id="publishBtn">Publish page</button>
-          </div>
-        </header>
-
-        <section id="appView" class="view-host" aria-live="polite"></section>
-      </main>
-    </div>
-
-    <template id="dashboardTemplate">
-      <section class="metrics-grid"></section>
-      <section class="split-grid">
-        <div class="panel">
-          <div class="panel-head">
-            <h2>AI business summary</h2>
-            <span class="status-pill">Live draft</span>
-          </div>
-          <p class="summary-text"></p>
-        </div>
-        <div class="panel">
-          <div class="panel-head">
-            <h2>Daily price board</h2>
-            <span class="muted">Compared with previous price</span>
-          </div>
-          <div class="price-list"></div>
-        </div>
-      </section>
-      <section class="panel">
-        <div class="panel-head">
-          <h2>Operational flow</h2>
-          <span class="muted">Supplier to customer</span>
-        </div>
-        <div class="flow-row">
-          <span>Supplier</span><span>Collection</span><span>Quality check</span><span>Warehouse</span><span>Order</span><span>Dispatch</span><span>Delivery</span>
-        </div>
-      </section>
-    </template>
-
-    <script src="app.js"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

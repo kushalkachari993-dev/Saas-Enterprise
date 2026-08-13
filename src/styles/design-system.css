@@ -1,0 +1,282 @@
+:root {
+  --ds-focus: 0 0 0 3px rgba(0, 127, 145, 0.24);
+  --ds-control-height: 40px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.ds-button,
+.ds-icon-button {
+  min-height: var(--ds-control-height);
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 750;
+  letter-spacing: 0;
+}
+
+.ds-button {
+  padding: 0 14px;
+}
+
+.ds-button-sm {
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.ds-icon-button {
+  width: 40px;
+  padding: 0;
+}
+
+.ds-button-primary {
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
+}
+
+.ds-button-primary:hover {
+  background: var(--green-dark);
+}
+
+.ds-button-secondary,
+.ds-button-ghost {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.ds-button-ghost {
+  background: transparent;
+}
+
+.ds-button:disabled,
+.ds-icon-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.ds-field {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ds-field-label {
+  color: var(--muted);
+}
+
+.ds-field input,
+.ds-field select,
+.ds-field textarea {
+  width: 100%;
+  min-height: var(--ds-control-height);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.ds-field textarea {
+  min-height: 124px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.ds-field input[aria-invalid="true"],
+.ds-field select[aria-invalid="true"],
+.ds-field textarea[aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+.ds-field input:focus,
+.ds-field select:focus,
+.ds-field textarea:focus {
+  border-color: var(--green);
+  box-shadow: var(--ds-focus);
+  outline: none;
+}
+
+.ds-field-hint,
+.ds-field-error {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.ds-field-error {
+  color: var(--red);
+}
+
+.ds-empty-state {
+  display: grid;
+  gap: 4px;
+  padding: 18px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.ds-empty-state strong {
+  color: var(--ink);
+}
+
+.ds-alert {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.ds-alert strong {
+  display: block;
+  margin-bottom: 2px;
+}
+
+.ds-alert p {
+  margin: 0;
+  color: #344254;
+  line-height: 1.45;
+}
+
+.ds-alert-error {
+  border-color: #f0a5aa;
+  background: #fff7f8;
+}
+
+.ds-alert-warning {
+  border-color: #f0c37a;
+  background: #fffaf0;
+}
+
+.ds-alert-info {
+  border-color: #9ccfd7;
+  background: #f0fbfd;
+}
+
+.ds-alert-action {
+  align-self: center;
+}
+
+.ds-loading-block {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.ds-loading-block span {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.ds-spin {
+  animation: ds-spin 0.9s linear infinite;
+}
+
+@keyframes ds-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ds-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(24, 35, 47, 0.52);
+}
+
+.ds-dialog {
+  width: min(680px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.ds-dialog-head,
+.ds-dialog-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ds-dialog-actions {
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+}
+
+.ds-dialog-body {
+  padding: 16px;
+}
+
+.ds-toast-region {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 300;
+  display: grid;
+  gap: 10px;
+  width: min(380px, calc(100vw - 28px));
+}
+
+.ds-toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+}
+
+.ds-toast-success {
+  border-color: #91d9c7;
+}
+
+.ds-toast-error {
+  border-color: #f0a5aa;
+}
+
+@media (max-width: 680px) {
+  .ds-alert {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .ds-alert-action {
+    grid-column: 1 / -1;
+  }
+}

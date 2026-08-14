@@ -3,29 +3,16 @@ import { DataTable } from "../components/DataTable.jsx";
 import { MetricCard } from "../components/MetricCard.jsx";
 import { StatusPill } from "../components/StatusPill.jsx";
 import { Button } from "../design-system/Button.jsx";
-import { ConfirmDialog } from "../design-system/Dialog.jsx";
+import { ConfirmDialog, Dialog } from "../design-system/Dialog.jsx";
 import { Alert, LoadingBlock, PartialFailureList } from "../design-system/Feedback.jsx";
 import { SelectField, TextAreaField, TextField } from "../design-system/Field.jsx";
 import { useToast } from "../design-system/Toast.jsx";
 import { currency, number } from "../lib/format.js";
 import { fastApi } from "../services/fastApi.js";
 
-const tabs = [
-  ["overview", "Overview"],
-  ["customers", "Customers"],
-  ["products", "Products"],
-  ["operations", "Operations"],
-  ["payments", "Payments"],
-  ["notifications", "Notifications"],
-  ["billing", "Billing"],
-  ["team", "Team"],
-  ["audit", "Audit"]
-];
-
 const today = new Date().toISOString().slice(0, 10);
 
-export function FastApiDataView({ apiBase }) {
-  const [activeTab, setActiveTab] = useState("overview");
+export function FastApiDataView({ apiBase, activeTab = "overview" }) {
   const [status, setStatus] = useState("Loading FastAPI data...");
   const [data, setData] = useState(emptyData());
   const [moduleErrors, setModuleErrors] = useState([]);
@@ -81,15 +68,10 @@ export function FastApiDataView({ apiBase }) {
       <div className="panel">
         <div className="panel-head">
           <div>
-            <h2>FastAPI business workflows</h2>
+            <h2>{activeTab === "overview" ? "Live business overview" : `${activeTab[0].toUpperCase()}${activeTab.slice(1)} workspace`}</h2>
             <span className="muted">{status}</span>
           </div>
           <Button onClick={() => refresh()} disabled={busy}>Refresh data</Button>
-        </div>
-        <div className="module-tabs" role="tablist" aria-label="FastAPI modules">
-          {tabs.map(([key, label]) => (
-            <button className={activeTab === key ? "active" : ""} key={key} onClick={() => setActiveTab(key)} type="button">{label}</button>
-          ))}
         </div>
       </div>
 
@@ -170,11 +152,35 @@ function RecentPanel({ title, rows, render }) {
 
 function FastApiCustomers({ apiBase, data, mutate, busy }) {
   const [form, setForm] = useState({ name: "", phone: "", email: "", location: "", customer_group: "general" });
+  const [search, setSearch] = useState("");
+  const [editTarget, setEditTarget] = useState(null);
+  const [deactivateTarget, setDeactivateTarget] = useState(null);
+  const visibleCustomers = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return data.customers;
+    return data.customers.filter((customer) => [customer.name, customer.phone, customer.email, customer.location, customer.customer_group]
+      .some((value) => String(value || "").toLowerCase().includes(query)));
+  }, [data.customers, search]);
+
   async function submit(event) {
     event.preventDefault();
     await mutate(() => fastApi.createCustomer(apiBase, nullableFields(form)), "Customer created in FastAPI");
     setForm({ name: "", phone: "", email: "", location: "", customer_group: "general" });
   }
+
+  async function saveCustomer() {
+    if (!editTarget) return;
+    const { id, ...fields } = editTarget;
+    await mutate(() => fastApi.updateCustomer(apiBase, id, nullableFields(fields)), "Customer updated in FastAPI");
+    setEditTarget(null);
+  }
+
+  async function deactivateCustomer() {
+    if (!deactivateTarget) return;
+    await mutate(() => fastApi.deactivateCustomer(apiBase, deactivateTarget.id), "Customer deactivated in FastAPI");
+    setDeactivateTarget(null);
+  }
+
   return (
     <>
       <FormPanel title="Create customer" onSubmit={submit} action="Add customer" busy={busy}>
@@ -184,15 +190,72 @@ function FastApiCustomers({ apiBase, data, mutate, busy }) {
         <Input label="Location" value={form.location} onChange={(value) => setForm({ ...form, location: value })} />
         <Input label="Group" value={form.customer_group} onChange={(value) => setForm({ ...form, customer_group: value })} />
       </FormPanel>
+      <section className="panel directory-toolbar">
+        <div>
+          <h2>Customer directory</h2>
+          <span className="muted">{visibleCustomers.length} of {data.customers.length} customers</span>
+        </div>
+        <label className="filter-control">
+          Search
+          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, phone, email, group..." type="search" />
+        </label>
+      </section>
       <DataTable
         columns={[
           { key: "name", label: "Name", render: (row) => <strong>{row.name}</strong> },
           { key: "phone", label: "Phone" },
           { key: "email", label: "Email" },
           { key: "customer_group", label: "Group" },
-          { key: "payment_status", label: "Payment", render: (row) => <StatusPill value={row.payment_status} /> }
+          { key: "payment_status", label: "Payment", render: (row) => <StatusPill value={row.payment_status} /> },
+          { key: "is_active", label: "State", render: (row) => <StatusPill value={row.is_active ? "active" : "inactive"} /> },
+          {
+            key: "actions",
+            label: "Actions",
+            render: (row) => (
+              <div className="row-actions">
+                <Button size="sm" disabled={busy} onClick={() => setEditTarget({
+                  id: row.id,
+                  name: row.name,
+                  phone: row.phone || "",
+                  email: row.email || "",
+                  location: row.location || "",
+                  customer_group: row.customer_group || "general",
+                  payment_status: row.payment_status || "pending",
+                  notification_preference: row.notification_preference || "whatsapp",
+                  is_active: row.is_active
+                })}>Edit</Button>
+                {row.is_active && <Button size="sm" disabled={busy} onClick={() => setDeactivateTarget(row)}>Deactivate</Button>}
+              </div>
+            )
+          }
         ]}
-        rows={data.customers}
+        rows={visibleCustomers}
+        empty={search ? "No customers match this search." : "No customers yet."}
+      />
+      <Dialog
+        open={Boolean(editTarget)}
+        title="Edit customer"
+        description="Changes are saved to the tenant-scoped customer record."
+        onClose={() => setEditTarget(null)}
+        actions={<><Button onClick={() => setEditTarget(null)}>Cancel</Button><Button variant="primary" disabled={busy || !editTarget?.name?.trim()} onClick={saveCustomer}>Save customer</Button></>}
+      >
+        {editTarget && <div className="form-grid">
+          <Input label="Name" value={editTarget.name} onChange={(value) => setEditTarget({ ...editTarget, name: value })} required />
+          <Input label="Phone" value={editTarget.phone} onChange={(value) => setEditTarget({ ...editTarget, phone: value })} />
+          <Input label="Email" type="email" value={editTarget.email} onChange={(value) => setEditTarget({ ...editTarget, email: value })} />
+          <Input label="Location" value={editTarget.location} onChange={(value) => setEditTarget({ ...editTarget, location: value })} />
+          <Input label="Group" value={editTarget.customer_group} onChange={(value) => setEditTarget({ ...editTarget, customer_group: value })} />
+          <Select label="Payment" value={editTarget.payment_status} onChange={(value) => setEditTarget({ ...editTarget, payment_status: value })} options={[["pending", "Pending"], ["partial", "Partial"], ["paid", "Paid"], ["overdue", "Overdue"]]} />
+          <Select label="Notifications" value={editTarget.notification_preference} onChange={(value) => setEditTarget({ ...editTarget, notification_preference: value })} options={[["whatsapp", "WhatsApp"], ["sms", "SMS"], ["email", "Email"]]} />
+        </div>}
+      </Dialog>
+      <ConfirmDialog
+        open={Boolean(deactivateTarget)}
+        title="Deactivate customer"
+        description={`Deactivate ${deactivateTarget?.name || "this customer"}? Historical orders and payments remain available.`}
+        confirmLabel="Deactivate"
+        onConfirm={deactivateCustomer}
+        onCancel={() => setDeactivateTarget(null)}
       />
     </>
   );
@@ -201,6 +264,15 @@ function FastApiCustomers({ apiBase, data, mutate, busy }) {
 function FastApiProducts({ apiBase, data, mutate, busy }) {
   const [product, setProduct] = useState({ name: "", grade: "", unit_type: "kg", default_price: "" });
   const [price, setPrice] = useState({ product_id: "", price_date: today, price: "" });
+  const [search, setSearch] = useState("");
+  const [editTarget, setEditTarget] = useState(null);
+  const [deactivateTarget, setDeactivateTarget] = useState(null);
+  const visibleProducts = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    if (!query) return data.products;
+    return data.products.filter((item) => [item.name, item.grade, item.unit_type, item.status]
+      .some((value) => String(value || "").toLowerCase().includes(query)));
+  }, [data.products, search]);
   async function createProduct(event) {
     event.preventDefault();
     await mutate(() => fastApi.createProduct(apiBase, nullableFields({ ...product, default_price: Number(product.default_price || 0) })), "Product created in FastAPI");
@@ -210,6 +282,17 @@ function FastApiProducts({ apiBase, data, mutate, busy }) {
     event.preventDefault();
     await mutate(() => fastApi.createDailyPrice(apiBase, { ...price, product_id: price.product_id || data.products[0]?.id, price: Number(price.price || 0) }), "Daily price created in FastAPI");
     setPrice({ product_id: "", price_date: today, price: "" });
+  }
+  async function saveProduct() {
+    if (!editTarget) return;
+    const { id, ...fields } = editTarget;
+    await mutate(() => fastApi.updateProduct(apiBase, id, { ...nullableFields(fields), default_price: Number(fields.default_price || 0) }), "Product updated in FastAPI");
+    setEditTarget(null);
+  }
+  async function deactivateProduct() {
+    if (!deactivateTarget) return;
+    await mutate(() => fastApi.deactivateProduct(apiBase, deactivateTarget.id), "Product deactivated in FastAPI");
+    setDeactivateTarget(null);
   }
   return (
     <>
@@ -226,15 +309,57 @@ function FastApiProducts({ apiBase, data, mutate, busy }) {
           <Input label="Price" type="number" value={price.price} onChange={(value) => setPrice({ ...price, price: value })} required />
         </FormPanel>
       </section>
+      <section className="panel directory-toolbar">
+        <div>
+          <h2>Product catalogue</h2>
+          <span className="muted">{visibleProducts.length} of {data.products.length} products</span>
+        </div>
+        <label className="filter-control">
+          Search
+          <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Name, grade, unit..." type="search" />
+        </label>
+      </section>
       <DataTable
         columns={[
           { key: "name", label: "Product", render: (row) => <strong>{row.name}</strong> },
           { key: "grade", label: "Grade" },
           { key: "unit_type", label: "Unit" },
           { key: "default_price", label: "Price", render: (row) => currency(row.default_price) },
-          { key: "status", label: "Status", render: (row) => <StatusPill value={row.status} /> }
+          { key: "status", label: "Status", render: (row) => <StatusPill value={row.status} /> },
+          {
+            key: "actions",
+            label: "Actions",
+            render: (row) => <div className="row-actions">
+              <Button size="sm" disabled={busy} onClick={() => setEditTarget({ id: row.id, name: row.name, grade: row.grade || "", unit_type: row.unit_type, default_price: row.default_price, status: row.status })}>Edit</Button>
+              {row.status !== "inactive" && <Button size="sm" disabled={busy} onClick={() => setDeactivateTarget(row)}>Deactivate</Button>}
+            </div>
+          }
         ]}
-        rows={data.products}
+        rows={visibleProducts}
+        empty={search ? "No products match this search." : "No products yet."}
+      />
+      <Dialog
+        open={Boolean(editTarget)}
+        title="Edit product"
+        description="Update catalogue pricing and availability."
+        onClose={() => setEditTarget(null)}
+        actions={<><Button onClick={() => setEditTarget(null)}>Cancel</Button><Button variant="primary" disabled={busy || !editTarget?.name?.trim()} onClick={saveProduct}>Save product</Button></>}
+      >
+        {editTarget && <div className="form-grid">
+          <Input label="Name" value={editTarget.name} onChange={(value) => setEditTarget({ ...editTarget, name: value })} required />
+          <Input label="Grade" value={editTarget.grade} onChange={(value) => setEditTarget({ ...editTarget, grade: value })} />
+          <Input label="Unit" value={editTarget.unit_type} onChange={(value) => setEditTarget({ ...editTarget, unit_type: value })} required />
+          <Input label="Default price" type="number" value={editTarget.default_price} onChange={(value) => setEditTarget({ ...editTarget, default_price: value })} />
+          <Select label="Status" value={editTarget.status} onChange={(value) => setEditTarget({ ...editTarget, status: value })} options={[["active", "Active"], ["inactive", "Inactive"]]} />
+        </div>}
+      </Dialog>
+      <ConfirmDialog
+        open={Boolean(deactivateTarget)}
+        title="Deactivate product"
+        description={`Deactivate ${deactivateTarget?.name || "this product"}? Existing inventory and order history will be retained.`}
+        confirmLabel="Deactivate"
+        onConfirm={deactivateProduct}
+        onCancel={() => setDeactivateTarget(null)}
       />
     </>
   );
@@ -245,6 +370,7 @@ function FastApiOperations({ apiBase, data, mutate, busy }) {
   const [batch, setBatch] = useState({ product_id: "", supplier_id: "", quantity: "", warehouse_location: "main", quality_grade: "" });
   const [purchase, setPurchase] = useState({ supplier_id: "", product_id: "", quantity: "", price_per_unit: "", purchase_date: today, warehouse_location: "main" });
   const [sale, setSale] = useState({ customer_id: "", product_id: "", quantity: "", price_per_unit: "", order_date: today, payment_status: "pending" });
+  const [dispatchTarget, setDispatchTarget] = useState(null);
   async function createSupplier(event) {
     event.preventDefault();
     await mutate(() => fastApi.createSupplier(apiBase, nullableFields(supplier)), "Supplier created in FastAPI");
@@ -278,6 +404,14 @@ function FastApiOperations({ apiBase, data, mutate, busy }) {
       items: [{ product_id: sale.product_id || data.products[0]?.id, quantity: Number(sale.quantity || 0), price_per_unit: Number(sale.price_per_unit || 0) }]
     }), "Sales order created in FastAPI");
     setSale({ customer_id: "", product_id: "", quantity: "", price_per_unit: "", order_date: today, payment_status: "pending" });
+  }
+  async function dispatchOrder() {
+    if (!dispatchTarget) return;
+    await mutate(() => fastApi.dispatchSalesOrder(apiBase, dispatchTarget.id), "Sales order dispatched and inventory updated");
+    setDispatchTarget(null);
+  }
+  async function markOrderPaid(order) {
+    await mutate(() => fastApi.updateSalesPayment(apiBase, order.id, "paid"), "Sales order marked paid");
   }
   return (
     <>
@@ -321,13 +455,33 @@ function FastApiOperations({ apiBase, data, mutate, busy }) {
       </section>
       <DataTable
         columns={[
-          { key: "id", label: "Sales order" },
+          { key: "id", label: "Sales order", render: (row) => <strong>{String(row.id).slice(0, 8)}</strong> },
+          { key: "customer_id", label: "Customer", render: (row) => data.customers.find((customer) => customer.id === row.customer_id)?.name || "Unknown" },
           { key: "total_amount", label: "Total", render: (row) => currency(row.total_amount) },
           { key: "payment_status", label: "Payment", render: (row) => <StatusPill value={row.payment_status} /> },
-          { key: "dispatch_status", label: "Dispatch", render: (row) => <StatusPill value={row.dispatch_status} /> }
+          { key: "dispatch_status", label: "Dispatch", render: (row) => <StatusPill value={row.dispatch_status} /> },
+          {
+            key: "actions",
+            label: "Actions",
+            render: (row) => <div className="row-actions">
+              {row.dispatch_status !== "dispatched" && <Button size="sm" disabled={busy} onClick={() => setDispatchTarget(row)}>Dispatch</Button>}
+              {row.payment_status !== "paid" && <Button size="sm" disabled={busy} onClick={() => markOrderPaid(row)}>Mark paid</Button>}
+              {row.dispatch_status === "dispatched" && row.payment_status === "paid" && <span className="muted">Complete</span>}
+            </div>
+          }
         ]}
         rows={data.salesOrders}
       />
+      <ConfirmDialog
+        open={Boolean(dispatchTarget)}
+        title="Dispatch sales order"
+        description="This will consume the reserved inventory and mark the shipment in transit."
+        confirmLabel="Dispatch order"
+        onConfirm={dispatchOrder}
+        onCancel={() => setDispatchTarget(null)}
+      >
+        {dispatchTarget && <p className="summary-text">Order {String(dispatchTarget.id).slice(0, 8)} · {currency(dispatchTarget.total_amount)}</p>}
+      </ConfirmDialog>
     </>
   );
 }
@@ -374,6 +528,7 @@ function FastApiNotifications({ apiBase, data, mutate, busy }) {
   const [form, setForm] = useState({ channel: "whatsapp", audience: "all_customers", customer_group: "", message: "" });
   const [selectedInsightId, setSelectedInsightId] = useState("");
   const [approvalTarget, setApprovalTarget] = useState(null);
+  const [notificationAction, setNotificationAction] = useState(null);
   async function generate() {
     await mutate(async () => {
       const insight = await fastApi.generateAiMessage(apiBase, "price_message");
@@ -383,11 +538,25 @@ function FastApiNotifications({ apiBase, data, mutate, busy }) {
   }
   async function submit(event) {
     event.preventDefault();
-    await mutate(() => fastApi.createNotification(apiBase, nullableFields({ ...form, customer_group: form.audience === "customer_group" ? form.customer_group || groups[0] : null })), "Notification draft created in FastAPI");
+    await mutate(() => fastApi.createNotification(apiBase, nullableFields({
+      ...form,
+      customer_group: form.audience === "customer_group" ? form.customer_group || groups[0] : null,
+      ai_insight_id: selectedInsightId || null
+    })), "Notification draft created in FastAPI");
+    setForm({ channel: "whatsapp", audience: "all_customers", customer_group: "", message: "" });
+    setSelectedInsightId("");
   }
   async function approveInsight(insightId) {
     await mutate(() => fastApi.approveAiInsight(apiBase, insightId), "AI insight approved");
     setApprovalTarget(null);
+  }
+  async function runNotificationAction() {
+    if (!notificationAction) return;
+    const { kind, notification } = notificationAction;
+    if (kind === "approve") await mutate(() => fastApi.approveNotification(apiBase, notification.id), "Notification approved for delivery");
+    if (kind === "queue") await mutate(() => fastApi.queueNotification(apiBase, notification.id), "Notification queued for delivery");
+    if (kind === "retry") await mutate(() => fastApi.retryNotification(apiBase, notification.id), "Failed recipients queued for retry");
+    setNotificationAction(null);
   }
   return (
     <>
@@ -417,7 +586,17 @@ function FastApiNotifications({ apiBase, data, mutate, busy }) {
           { key: "audience", label: "Audience" },
           { key: "recipient_count", label: "Recipients" },
           { key: "status", label: "Status", render: (row) => <StatusPill value={row.status} /> },
-          { key: "message", label: "Message" }
+          { key: "message", label: "Message" },
+          {
+            key: "actions",
+            label: "Actions",
+            render: (row) => <div className="row-actions">
+              {row.status === "draft" && <Button size="sm" disabled={busy} onClick={() => setNotificationAction({ kind: "approve", notification: row })}>Approve</Button>}
+              {row.status === "approved" && <Button size="sm" variant="primary" disabled={busy} onClick={() => setNotificationAction({ kind: "queue", notification: row })}>Send</Button>}
+              {row.status === "failed" && <Button size="sm" disabled={busy} onClick={() => setNotificationAction({ kind: "retry", notification: row })}>Retry failed</Button>}
+              {["queued", "sent"].includes(row.status) && <span className="muted">{row.status === "queued" ? "Delivery queued" : "Delivered"}</span>}
+            </div>
+          }
         ]}
         rows={data.notifications}
       />
@@ -449,6 +628,20 @@ function FastApiNotifications({ apiBase, data, mutate, busy }) {
         onCancel={() => setApprovalTarget(null)}
       >
         <p className="summary-text">{approvalTarget?.generated_text}</p>
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={Boolean(notificationAction)}
+        title={notificationAction?.kind === "approve" ? "Approve notification" : notificationAction?.kind === "retry" ? "Retry failed recipients" : "Send notification"}
+        description={notificationAction?.kind === "approve"
+          ? "Approval confirms that the audience and message have been reviewed."
+          : notificationAction?.kind === "retry"
+            ? "Only recipients whose previous delivery failed will be queued again."
+            : "The notification will be placed on the durable delivery queue."}
+        confirmLabel={notificationAction?.kind === "approve" ? "Approve" : notificationAction?.kind === "retry" ? "Retry failed" : "Queue delivery"}
+        onConfirm={runNotificationAction}
+        onCancel={() => setNotificationAction(null)}
+      >
+        <p className="summary-text">{notificationAction?.notification?.message}</p>
       </ConfirmDialog>
     </>
   );

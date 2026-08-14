@@ -9,7 +9,7 @@
     "start": "vite --host 127.0.0.1 --port 4173",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "check": "node --check app.js && node --check server.cjs && node --check fastapi-app.js && node --check playwright.config.js && node --check playwright.visual.config.js && node --check playwright.product.config.js && node --check scripts/start-test-demo.cjs && node --check src/lib/format.js && node --check src/services/demoApi.js && node --check src/services/fastApi.js",
+    "check": "node --check app.js && node --check server.cjs && node --check fastapi-app.js && node --check playwright.config.js && node --check playwright.visual.config.js && node --check playwright.product.config.js && node --check e2e/react-fastapi-workflows.spec.js && node --check scripts/start-test-demo.cjs && node --check src/lib/format.js && node --check src/services/demoApi.js && node --check src/services/fastApi.js",
     "check:legacy": "node --check app.js && node --check server.cjs && node --check fastapi-app.js",
     "test:e2e": "playwright test",
     "test:product": "playwright test --config playwright.product.config.js",

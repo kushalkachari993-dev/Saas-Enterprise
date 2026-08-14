@@ -143,8 +143,20 @@ export const fastApi = {
   createCustomer(apiBase, body) {
     return unsafe(apiBase, "/customers", { method: "POST", body });
   },
+  updateCustomer(apiBase, customerId, body) {
+    return unsafe(apiBase, `/customers/${customerId}`, { method: "PATCH", body });
+  },
+  deactivateCustomer(apiBase, customerId) {
+    return unsafe(apiBase, `/customers/${customerId}`, { method: "DELETE" });
+  },
   createProduct(apiBase, body) {
     return unsafe(apiBase, "/products", { method: "POST", body });
+  },
+  updateProduct(apiBase, productId, body) {
+    return unsafe(apiBase, `/products/${productId}`, { method: "PATCH", body });
+  },
+  deactivateProduct(apiBase, productId) {
+    return unsafe(apiBase, `/products/${productId}`, { method: "DELETE" });
   },
   createDailyPrice(apiBase, body) {
     return unsafe(apiBase, "/daily-prices", { method: "POST", body });
@@ -161,11 +173,26 @@ export const fastApi = {
   createSalesOrder(apiBase, body) {
     return unsafe(apiBase, "/sales-orders", { method: "POST", body });
   },
+  dispatchSalesOrder(apiBase, orderId) {
+    return unsafe(apiBase, `/sales-orders/${orderId}/dispatch`, { method: "POST" });
+  },
+  updateSalesPayment(apiBase, orderId, paymentStatus) {
+    return unsafe(apiBase, `/sales-orders/${orderId}/payment`, { method: "PATCH", body: { payment_status: paymentStatus } });
+  },
   createPayment(apiBase, body) {
     return unsafe(apiBase, "/payments", { method: "POST", body });
   },
   createNotification(apiBase, body) {
     return unsafe(apiBase, "/notifications", { method: "POST", body });
+  },
+  approveNotification(apiBase, notificationId) {
+    return unsafe(apiBase, `/notifications/${notificationId}/approve`, { method: "POST" });
+  },
+  queueNotification(apiBase, notificationId) {
+    return unsafe(apiBase, `/notifications/${notificationId}/queue`, { method: "POST" });
+  },
+  retryNotification(apiBase, notificationId) {
+    return unsafe(apiBase, `/notifications/${notificationId}/retry-failed`, { method: "POST" });
   },
   generateAiMessage(apiBase, insightType) {
     return unsafe(apiBase, "/notifications/ai/generate", { method: "POST", body: { insight_type: insightType } });

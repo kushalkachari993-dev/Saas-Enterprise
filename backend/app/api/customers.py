@@ -8,7 +8,7 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user, require_permission, require_tenant
+from app.api.deps import get_current_user, require_permission
 from app.api.customer_groups import ensure_group
 from app.core.database import get_db
 from app.core.plans import enforce_plan_limit
@@ -179,7 +179,7 @@ def update_customer(
 @router.delete("/{customer_id}", response_model=CustomerResponse)
 def deactivate_customer(
     customer_id: uuid.UUID,
-    tenant: Tenant = Depends(require_tenant),
+    tenant: Tenant = Depends(require_permission("customers:write")),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Customer:

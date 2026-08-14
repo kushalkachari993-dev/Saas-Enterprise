@@ -24,7 +24,7 @@ const initialRegister = {
   industry: "natural_rubber"
 };
 
-export function FastApiWorkspaceView({ developerToolsEnabled = false }) {
+export function FastApiWorkspaceView({ activeView = "dashboard", developerToolsEnabled = false, onSessionChange }) {
   const [apiBase, setApiBase] = useState(getSavedApiBase);
   const [status, setStatus] = useState("Checking FastAPI session...");
   const [session, setSession] = useState(null);
@@ -69,6 +69,7 @@ export function FastApiWorkspaceView({ developerToolsEnabled = false }) {
         : error.message;
       if (error.sessionExpired) {
         setSession(null);
+        onSessionChange?.(null);
         setMfaRequired(false);
       }
       setError(message);
@@ -87,6 +88,7 @@ export function FastApiWorkspaceView({ developerToolsEnabled = false }) {
       if (readinessPayload.status === "fulfilled") setReadiness(readinessPayload.value);
       if (sessionPayload.status === "rejected") throw sessionPayload.reason;
       setSession(sessionPayload.value);
+      onSessionChange?.(sessionPayload.value);
     }, "Authenticated FastAPI session loaded", "Checking FastAPI session...");
   }
 
@@ -112,7 +114,9 @@ export function FastApiWorkspaceView({ developerToolsEnabled = false }) {
         return;
       }
       setMfaRequired(false);
-      setSession(await fastApi.loadSession(apiBase));
+      const nextSession = await fastApi.loadSession(apiBase);
+      setSession(nextSession);
+      onSessionChange?.(nextSession);
     }, "Signed in with FastAPI session cookie", "Signing in...", "saving");
   }
 
@@ -125,7 +129,9 @@ export function FastApiWorkspaceView({ developerToolsEnabled = false }) {
         phone: registerForm.phone || null,
         location: registerForm.location || null
       });
-      setSession(await fastApi.loadSession(apiBase));
+      const nextSession = await fastApi.loadSession(apiBase);
+      setSession(nextSession);
+      onSessionChange?.(nextSession);
       setRegisterForm(initialRegister);
     }, "Tenant registered and signed in", "Creating tenant workspace...", "saving");
   }
@@ -134,7 +140,9 @@ export function FastApiWorkspaceView({ developerToolsEnabled = false }) {
     saveApiBase(apiBase);
     await run(async () => {
       await fastApi.devSeed(apiBase);
-      setSession(await fastApi.loadSession(apiBase));
+      const nextSession = await fastApi.loadSession(apiBase);
+      setSession(nextSession);
+      onSessionChange?.(nextSession);
     }, "Demo tenant seeded and signed in", "Seeding demo workspace...", "saving");
   }
 
@@ -142,6 +150,7 @@ export function FastApiWorkspaceView({ developerToolsEnabled = false }) {
     await run(async () => {
       await fastApi.logout(apiBase);
       setSession(null);
+      onSessionChange?.(null);
       setMfaRequired(false);
     }, "Logged out", "Ending session...", "saving");
   }
@@ -193,7 +202,7 @@ export function FastApiWorkspaceView({ developerToolsEnabled = false }) {
       {developerToolsEnabled && readiness && <ReadinessPanel readiness={readiness} />}
 
       {session ? (
-        <AuthenticatedSession session={session} usageRows={usageRows} apiBase={apiBase} />
+        <AuthenticatedSession session={session} usageRows={usageRows} apiBase={apiBase} activeView={activeView} />
       ) : (
         <section className="split-grid">
           <form className="panel" onSubmit={login}>
@@ -273,54 +282,58 @@ function ReadinessPanel({ readiness }) {
   );
 }
 
-function AuthenticatedSession({ session, usageRows, apiBase }) {
+function AuthenticatedSession({ session, usageRows, apiBase, activeView }) {
   const tenant = session.tenantContext.tenant;
   const permissions = session.tenantContext.permissions;
   return (
     <>
-      <section className="metrics-grid">
-        <MetricCard label="User" value={session.user.name} detail={session.user.email || "No email"} />
-        <MetricCard label="Tenant" value={tenant.business_name} detail={tenant.slug} />
-        <MetricCard label="Role" value={session.tenantContext.role} detail={`${permissions.length} permissions`} />
-        <MetricCard label="Plan" value={session.tenantUsage.plan_name} detail={session.tenantUsage.plan_status} />
-      </section>
+      {activeView === "dashboard" && (
+        <>
+          <section className="metrics-grid">
+            <MetricCard label="User" value={session.user.name} detail={session.user.email || "No email"} />
+            <MetricCard label="Tenant" value={tenant.business_name} detail={tenant.slug} />
+            <MetricCard label="Role" value={session.tenantContext.role} detail={`${permissions.length} permissions`} />
+            <MetricCard label="Plan" value={session.tenantUsage.plan_name} detail={session.tenantUsage.plan_status} />
+          </section>
 
-      <section className="split-grid">
-        <div className="panel">
-          <div className="panel-head">
-            <h2>Tenant context</h2>
-            <StatusPill value={tenant.status} />
-          </div>
-          <div className="record-grid">
-            <article className="record-card"><strong>Industry</strong><span className="muted">{tenant.industry}</span></article>
-            <article className="record-card"><strong>Location</strong><span className="muted">{tenant.location || "Not set"}</span></article>
-            <article className="record-card"><strong>Contact</strong><span className="muted">{tenant.contact_phone || tenant.whatsapp_phone || "Not set"}</span></article>
-          </div>
-        </div>
+          <section className="split-grid">
+            <div className="panel">
+              <div className="panel-head">
+                <h2>Tenant context</h2>
+                <StatusPill value={tenant.status} />
+              </div>
+              <div className="record-grid">
+                <article className="record-card"><strong>Industry</strong><span className="muted">{tenant.industry}</span></article>
+                <article className="record-card"><strong>Location</strong><span className="muted">{tenant.location || "Not set"}</span></article>
+                <article className="record-card"><strong>Contact</strong><span className="muted">{tenant.contact_phone || tenant.whatsapp_phone || "Not set"}</span></article>
+              </div>
+            </div>
 
-        <div className="panel">
-          <div className="panel-head">
-            <h2>Permissions</h2>
-            <span className="muted">Server-derived role scope</span>
-          </div>
-          <div className="permission-grid">
-            {permissions.map((permission) => <span key={permission}>{permission}</span>)}
-          </div>
-        </div>
-      </section>
+            <div className="panel">
+              <div className="panel-head">
+                <h2>Permissions</h2>
+                <span className="muted">Server-derived role scope</span>
+              </div>
+              <div className="permission-grid">
+                {permissions.map((permission) => <span key={permission}>{permission}</span>)}
+              </div>
+            </div>
+          </section>
 
-      <DataTable
-        columns={[
-          { key: "resource", label: "Resource", render: (row) => <strong>{row.resource}</strong> },
-          { key: "used", label: "Used" },
-          { key: "limit", label: "Limit" },
-          { key: "remaining", label: "Remaining" }
-        ]}
-        rows={usageRows}
-        empty="No usage data returned."
-      />
+          <DataTable
+            columns={[
+              { key: "resource", label: "Resource", render: (row) => <strong>{row.resource}</strong> },
+              { key: "used", label: "Used" },
+              { key: "limit", label: "Limit" },
+              { key: "remaining", label: "Remaining" }
+            ]}
+            rows={usageRows}
+            empty="No usage data returned."
+          />
+        </>
+      )}
 
-      <FastApiDataView apiBase={apiBase} />
+      <FastApiDataView apiBase={apiBase} activeTab={activeView === "dashboard" ? "overview" : activeView} />
     </>
   );
 }

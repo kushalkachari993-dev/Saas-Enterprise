@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user, require_permission, require_tenant
+from app.api.deps import get_current_user, require_permission
 from app.core.database import get_db
 from app.core.plans import enforce_plan_limit
 from app.models.commerce import Product
@@ -64,7 +64,7 @@ def update_product(
 @router.delete("/{product_id}", response_model=ProductResponse)
 def deactivate_product(
     product_id: uuid.UUID,
-    tenant: Tenant = Depends(require_tenant),
+    tenant: Tenant = Depends(require_permission("products:write")),
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Product:

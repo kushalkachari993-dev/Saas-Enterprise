@@ -122,6 +122,29 @@
   color: #075f6b;
 }
 
+.directory-toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.directory-toolbar h2 {
+  margin-bottom: 4px;
+}
+
+.directory-toolbar .filter-control {
+  width: min(100%, 360px);
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 150px;
+}
+
 @media (max-width: 680px) {
   .topbar-actions {
     width: 100%;
@@ -133,6 +156,15 @@
   }
 
   .topbar-actions .primary-button {
+    width: 100%;
+  }
+
+  .directory-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .directory-toolbar .filter-control {
     width: 100%;
   }
 }

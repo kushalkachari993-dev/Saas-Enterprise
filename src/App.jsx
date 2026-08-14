@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useReducer, useState } from "react";
-import { BarChart3, Bell, Boxes, ClipboardList, CreditCard, LayoutDashboard, Menu, Package, ShieldCheck, Users, X } from "lucide-react";
+import { BarChart3, Bell, Boxes, ClipboardList, CreditCard, LayoutDashboard, Menu, Package, ReceiptText, ShieldCheck, Users, X } from "lucide-react";
 import { demoApi } from "./services/demoApi.js";
 import { appReducer, initialAppState, selectSessionUser, selectTenant } from "./state/appState.js";
 import { DashboardView } from "./views/DashboardView.jsx";
@@ -23,9 +23,10 @@ const navigation = [
   { key: "operations", label: "Operations", icon: Boxes },
   { key: "payments", label: "Payments", icon: CreditCard },
   { key: "notifications", label: "Notifications", icon: Bell },
+  { key: "billing", label: "Billing", icon: ReceiptText, apiOnly: true },
   { key: "team", label: "Team", icon: ShieldCheck },
   { key: "audit", label: "Audit log", icon: ClipboardList },
-  { key: "admin", label: "Super admin", icon: BarChart3, adminOnly: true }
+  { key: "admin", label: "Super admin", icon: BarChart3, adminOnly: true, demoOnly: true }
 ];
 
 const titles = {
@@ -35,10 +36,18 @@ const titles = {
   operations: "Operations",
   payments: "Payments",
   notifications: "Notifications",
+  billing: "Billing & plan",
   team: "Team & roles",
   audit: "Audit log",
   admin: "Super admin"
 };
+
+function initialWorkspaceMode() {
+  const configuredMode = import.meta.env.VITE_WORKSPACE_MODE;
+  const productionDefault = configuredMode || (import.meta.env.PROD ? "fastapi" : "demo");
+  const developerMode = new URLSearchParams(window.location.search).get("developer") === "1";
+  return developerMode ? localStorage.getItem("tradeos_workspace_mode") || productionDefault : productionDefault;
+}
 
 export function App() {
   return (
@@ -54,7 +63,8 @@ function AppContent() {
   const [state, dispatch] = useReducer(appReducer, initialAppState);
   const [activeView, setActiveView] = useState("dashboard");
   const [navigationContext, setNavigationContext] = useState(null);
-  const [workspaceMode, setWorkspaceMode] = useState(() => localStorage.getItem("tradeos_workspace_mode") || "demo");
+  const [workspaceMode, setWorkspaceMode] = useState(initialWorkspaceMode);
+  const [apiSession, setApiSession] = useState(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [compactNavigation, setCompactNavigation] = useState(() => window.matchMedia("(max-width: 900px)").matches);
   const [status, setStatus] = useState("Loading workspace...");
@@ -63,6 +73,16 @@ function AppContent() {
 
   const user = useMemo(() => selectSessionUser(state), [state]);
   const tenant = useMemo(() => selectTenant(state), [state]);
+  const shellUser = workspaceMode === "fastapi" && apiSession
+    ? { ...apiSession.user, role: apiSession.tenantContext.role, isSuperAdmin: Boolean(apiSession.user.is_platform_admin) }
+    : user;
+  const shellTenant = workspaceMode === "fastapi" && apiSession
+    ? {
+        name: apiSession.tenantContext.tenant.business_name,
+        location: apiSession.tenantContext.tenant.location,
+        industry: apiSession.tenantContext.tenant.industry
+      }
+    : tenant;
   const { notify } = useToast();
 
   useEffect(() => {
@@ -159,7 +179,11 @@ function AppContent() {
     setMobileNavOpen(false);
   }
 
-  const visibleNavigation = navigation.filter((item) => !item.adminOnly || user?.isSuperAdmin);
+  const visibleNavigation = navigation.filter((item) => (
+    (!item.adminOnly || shellUser?.isSuperAdmin)
+    && (!item.apiOnly || workspaceMode === "fastapi")
+    && (!item.demoOnly || workspaceMode === "demo")
+  ));
   const viewProps = { state, tenant, user, runMutation, onNavigate: navigateTo, navigationContext };
 
   return (
@@ -201,13 +225,13 @@ function AppContent() {
         <div className="tenant-card">
           <span>Workspace</span>
           <div className="workspace-identity">
-            <strong>{tenant?.name || "TradeOS workspace"}</strong>
-            <small>{tenant?.location || "Secure business operations"}</small>
+            <strong>{shellTenant?.name || "TradeOS workspace"}</strong>
+            <small>{shellTenant?.location || "Secure business operations"}</small>
           </div>
           <div className="signed-in-user">
             <span>Signed in as</span>
-            <strong>{user?.name || "Workspace user"}</strong>
-            <small>{user?.role || "Team member"}</small>
+            <strong>{shellUser?.name || "Workspace user"}</strong>
+            <small>{shellUser?.role || "Team member"}</small>
           </div>
           {user?.isSuperAdmin && workspaceMode === "demo" && (
             <select value={state.activeTenantId} onChange={(event) => switchTenant(event.target.value)} aria-label="Choose tenant">
@@ -250,18 +274,24 @@ function AppContent() {
               <Menu size={20} aria-hidden="true" />
             </button>
             <div>
-              <p className="eyebrow">{tenant?.industry || "Business operations"}</p>
-              <h1>{workspaceMode === "fastapi" ? "Secure sign in" : titles[activeView]}</h1>
+              <p className="eyebrow">{shellTenant?.industry || "Business operations"}</p>
+              <h1>{workspaceMode === "fastapi" && !apiSession ? "Secure sign in" : titles[activeView]}</h1>
             </div>
           </div>
           <div className="topbar-actions">
-            <span className="muted">{workspaceMode === "fastapi" ? "Protected workspace access" : status === "Workspace ready" ? "All changes saved" : status}</span>
+            <span className="muted">{workspaceMode === "fastapi" ? apiSession ? "Connected to production API" : "Protected workspace access" : status === "Workspace ready" ? "All changes saved" : status}</span>
             {workspaceMode === "demo" && <button className="primary-button" onClick={publishPage}>Share catalog</button>}
           </div>
         </header>
 
         <section className="view-host" aria-live="polite">
-          {workspaceMode === "fastapi" && <FastApiWorkspaceView developerToolsEnabled={developerToolsEnabled} />}
+          {workspaceMode === "fastapi" && (
+            <FastApiWorkspaceView
+              activeView={activeView}
+              developerToolsEnabled={developerToolsEnabled}
+              onSessionChange={setApiSession}
+            />
+          )}
           {workspaceMode === "demo" && demoError && (
             <Alert tone="error" title="Demo workspace unavailable">
               {demoError}

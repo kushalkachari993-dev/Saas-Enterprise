@@ -357,6 +357,43 @@ def queue_notification(notification_id: uuid.UUID, tenant: Tenant = Depends(requ
     return notification_response(db, notification)
 
 
+@router.post("/{notification_id}/retry-failed", response_model=NotificationResponse)
+def retry_failed_notification(
+    notification_id: uuid.UUID,
+    tenant: Tenant = Depends(require_permission("notifications:send")),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    notification = db.scalar(select(Notification).where(Notification.id == notification_id, Notification.tenant_id == tenant.id))
+    if not notification:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Notification not found")
+    if notification.status != "failed":
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Only failed notifications can be retried")
+
+    failed_recipients = list(
+        db.scalars(
+            select(NotificationRecipient).where(
+                NotificationRecipient.tenant_id == tenant.id,
+                NotificationRecipient.notification_id == notification.id,
+                NotificationRecipient.delivery_status == "failed",
+            )
+        )
+    )
+    if not failed_recipients:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Notification has no failed recipients to retry")
+
+    notification.status = "queued"
+    for recipient in failed_recipients:
+        recipient.delivery_status = "queued"
+        recipient.sent_at = None
+        db.add(NotificationLog(tenant_id=tenant.id, notification_id=notification.id, channel=notification.channel, delivery_status="queued"))
+    enqueue_notification_job(db, tenant_id=tenant.id, notification_id=notification.id)
+    write_audit(db, tenant_id=tenant.id, actor_user_id=current_user.id, action="Retried failed notification recipients", entity_type="notifications", entity_id=notification.id)
+    db.commit()
+    db.refresh(notification)
+    return notification_response(db, notification)
+
+
 @router.post("/{notification_id}/mark-sent", response_model=NotificationResponse)
 def mark_sent(notification_id: uuid.UUID, tenant: Tenant = Depends(require_permission("notifications:send")), db: Session = Depends(get_db)) -> dict:
     notification = db.scalar(select(Notification).where(Notification.id == notification_id, Notification.tenant_id == tenant.id))
